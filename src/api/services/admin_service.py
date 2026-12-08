@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import re
+import unicodedata
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
@@ -78,12 +80,47 @@ CHANNEL_LABELS = {
 UNKNOWN_SLICE_COLOR = "var(--text-muted)"
 EMPTY_SLICE_COLOR = "var(--border-color)"
 
+# Codigos tPag (grupo YA da NFC-e) agrupados no rotulo exibido no grafico.
+PAYMENT_TPAG_LABELS = {
+    "01": "Dinheiro",
+    "02": "Cheque",
+    "03": "Cartão de Crédito",
+    "04": "Cartão de Débito",
+    "05": "Crédito em Loja",
+    "10": "Vale Alimentação",
+    "11": "Vale Refeição",
+    "12": "Vale Presente",
+    "13": "Vale Combustível",
+    "15": "Boleto Bancário",
+    "16": "Depósito Bancário",
+    "17": "Pix",
+    "18": "Transferência / Carteira Digital",
+    "19": "Cashback / Fidelidade",
+    "20": "Pix",
+    "21": "Crédito em Loja",
+    "22": "Outros",
+    "90": "Sem Pagamento",
+    "99": "Outros",
+}
+
 PAYMENT_COLORS = {
     "Pix": "var(--brand-blue-light)",
-    "Cartões": "#ec4899",
+    "Cartão de Crédito": "#ec4899",
+    "Cartão de Débito": "#8b5cf6",
+    "Cartão (tipo não informado)": "#f472b6",
     "Dinheiro": "var(--brand-green)",
-    "Vales e Benefícios": "var(--warning)",
-    "Outros": "#8b5cf6",
+    "Vale Alimentação": "var(--warning)",
+    "Vale Refeição": "#f97316",
+    "Vale Presente": "#eab308",
+    "Vale Combustível": "#b45309",
+    "Crédito em Loja": "#14b8a6",
+    "Cheque": "#94a3b8",
+    "Boleto Bancário": "#0ea5e9",
+    "Depósito Bancário": "#6366f1",
+    "Transferência / Carteira Digital": "#22d3ee",
+    "Cashback / Fidelidade": "#84cc16",
+    "Sem Pagamento": "#475569",
+    "Outros": "#c084fc",
     "Não informado": UNKNOWN_SLICE_COLOR,
 }
 
@@ -621,6 +658,8 @@ def _build_top_produtos(session: Session, window: PeriodWindow) -> list[dict[str
             if media is not None
         }
 
+    historicos = _top_produtos_historico(session, window, [row.id for row in rows])
+
     produtos: list[dict[str, object]] = []
     for row in rows:
         atual = float(row.preco_medio or 0.0)
@@ -632,9 +671,49 @@ def _build_top_produtos(session: Session, window: PeriodWindow) -> list[dict[str
                 "precoMedio": round(atual, 2),
                 "variacaoPercentual": round(variacao, 1),
                 "ocorrencias": int(row.ocorrencias or 0),
+                "historico": historicos.get(row.id, []),
             }
         )
     return produtos
+
+
+def _top_produtos_historico(
+    session: Session, window: PeriodWindow, produto_ids: list[int]
+) -> dict[int, list[dict[str, object]]]:
+    """Preço médio de cada produto em cada bucket do período (os mesmos do
+    gráfico de adesão). Buckets sem compra do produto ficam de fora."""
+    if not produto_ids or not window.buckets:
+        return {}
+
+    stmt = (
+        select(ItemNotaFiscal.id_produto, NotaFiscal.created_at, ItemNotaFiscal.valor_unitario)
+        .join(NotaFiscal, ItemNotaFiscal.id_nota_fiscal == NotaFiscal.id)
+        .where(ItemNotaFiscal.id_produto.in_(produto_ids))
+    )
+    rows = session.execute(
+        _apply_window(stmt, NotaFiscal.created_at, window.buckets[0].start, window.buckets[-1].end)
+    ).all()
+
+    precos: dict[tuple[int, int], list[float]] = {}
+    for produto_id, criado_em, preco in rows:
+        if preco is None:
+            continue
+        for indice, bucket in enumerate(window.buckets):
+            if bucket.start <= criado_em < bucket.end:
+                precos.setdefault((produto_id, indice), []).append(float(preco))
+                break
+
+    historicos: dict[int, list[dict[str, object]]] = {}
+    for produto_id in produto_ids:
+        pontos = []
+        for indice, bucket in enumerate(window.buckets):
+            valores = precos.get((produto_id, indice))
+            if valores:
+                pontos.append(
+                    {"periodo": bucket.label, "precoMedio": round(sum(valores) / len(valores), 2)}
+                )
+        historicos[produto_id] = pontos
+    return historicos
 
 
 def _build_alcance(session: Session, window: PeriodWindow) -> dict[str, object]:
@@ -737,19 +816,57 @@ def _to_slices(contagens: dict[str, int], cores: dict[str, str]) -> list[dict[st
     return slices
 
 
+def _sem_acento(texto: str) -> str:
+    return "".join(
+        char for char in unicodedata.normalize("NFKD", texto) if not unicodedata.combining(char)
+    )
+
+
 def _normalize_meio_pagamento(valor: str | None) -> str:
-    if not valor:
+    """Converte o meio de pagamento gravado pelo parser ("17 - PIX Dinâmico",
+    "Cartão de Débito", ...) no rótulo exibido no gráfico de formas de pagamento."""
+    if not valor or not valor.strip():
         return "Não informado"
 
-    texto = valor.lower()
-    if "pix" in texto:
+    codigo = re.match(r"^\s*(\d{1,2})(?:\s*-|\s*$)", valor)
+    if codigo:
+        label = PAYMENT_TPAG_LABELS.get(codigo.group(1).zfill(2))
+        if label:
+            return label
+
+    texto = _sem_acento(valor.lower())
+    if "pix" in texto or "pagamento instantaneo" in texto:
         return "Pix"
-    if "cart" in texto or "crédito" in texto or "credito" in texto or "débito" in texto or "debito" in texto:
-        return "Cartões"
-    if "dinheiro" in texto or "espécie" in texto or "especie" in texto:
+    if "loja" in texto and "credito" in texto:
+        return "Crédito em Loja"
+    if "debito" in texto:
+        return "Cartão de Débito"
+    if "credito" in texto:
+        return "Cartão de Crédito"
+    if "cart" in texto:
+        return "Cartão (tipo não informado)"
+    if "dinheiro" in texto or "especie" in texto:
         return "Dinheiro"
     if "vale" in texto or "alimenta" in texto or "refei" in texto:
-        return "Vales e Benefícios"
+        if "refei" in texto:
+            return "Vale Refeição"
+        if "presente" in texto:
+            return "Vale Presente"
+        if "combust" in texto:
+            return "Vale Combustível"
+        return "Vale Alimentação"
+    if "cheque" in texto:
+        return "Cheque"
+    if "boleto" in texto:
+        return "Boleto Bancário"
+    if "deposito" in texto:
+        return "Depósito Bancário"
+    if "transfer" in texto or "carteira" in texto:
+        return "Transferência / Carteira Digital"
+    if "cashback" in texto or "fidelidade" in texto:
+        return "Cashback / Fidelidade"
+    if "sem pagamento" in texto:
+        return "Sem Pagamento"
     return "Outros"
 
 

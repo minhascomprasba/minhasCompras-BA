@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 from sqlalchemy import select, func, text
 from src.database.connection import SessionLocal
 from src.database.models import NotaFiscal, ItemNotaFiscal, Produto
@@ -10,6 +10,50 @@ PORTUGUESE_MONTHS = {
     5: "Maio", 6: "Junho", 7: "Julho", 8: "Agosto",
     9: "Setembro", 10: "Outubro", 11: "Novembro", 12: "Dezembro"
 }
+
+
+# Quantos produtos de cada categoria entram em produtosFrequentes por mês.
+TOP_PRODUTOS_POR_CATEGORIA = 5
+# Pontos mais recentes mantidos no histórico de preço de cada produto.
+HISTORICO_MAX_PONTOS = 30
+
+
+class _HistoricoProduto:
+    """Preço médio pago por dia de compra, em ordem cronológica."""
+
+    def __init__(self, pontos: list[tuple[date, float]]):
+        self._pontos = pontos
+
+    def until(self, end: datetime) -> list[dict[str, object]]:
+        limite = end.date()
+        visiveis = [ponto for ponto in self._pontos if ponto[0] < limite][-HISTORICO_MAX_PONTOS:]
+        return [{"data": dia.strftime("%d/%m/%y"), "preco": preco} for dia, preco in visiveis]
+
+
+def _carregar_historico_precos(session, user_id: int, purchase_date_expr) -> dict[int, _HistoricoProduto]:
+    """Carrega de uma vez o histórico de preços de todos os produtos do usuário.
+
+    O gráfico de evolução precisa de todo o histórico até o mês exibido, não só
+    do próprio mês. Compras no mesmo dia viram um único ponto (preço médio), o
+    que evita rótulos repetidos no eixo X.
+    """
+    stmt = (
+        select(ItemNotaFiscal.id_produto, purchase_date_expr, ItemNotaFiscal.valor_unitario)
+        .join(NotaFiscal, ItemNotaFiscal.id_nota_fiscal == NotaFiscal.id)
+        .where(NotaFiscal.usuario_id == user_id)
+    )
+    por_dia: dict[int, dict[date, list[float]]] = {}
+    for produto_id, comprado_em, preco in session.execute(stmt).all():
+        if comprado_em is None or preco is None:
+            continue
+        por_dia.setdefault(produto_id, {}).setdefault(comprado_em.date(), []).append(float(preco))
+
+    return {
+        produto_id: _HistoricoProduto(
+            [(dia, round(sum(precos) / len(precos), 2)) for dia, precos in sorted(dias.items())]
+        )
+        for produto_id, dias in por_dia.items()
+    }
 
 
 def obter_categoria_por_ncm(ncm: str | None, categoria_db: str | None) -> str:
@@ -59,6 +103,8 @@ def get_dashboard_data(user_id: int) -> list[dict[str, object]]:
         if not dates:
             return []
             
+        historico_por_produto = _carregar_historico_precos(session, user_id, purchase_date_expr)
+
         # Agrupa em pares (ano, mes) únicos e ordena do mais recente ao mais antigo
         months = sorted(list({(dt.year, dt.month) for dt in dates if dt}), reverse=True)
         
@@ -128,11 +174,13 @@ def get_dashboard_data(user_id: int) -> list[dict[str, object]]:
             # Ordena decrescente por valor total gasto na categoria
             gastos_por_categoria.sort(key=lambda x: x["valor"], reverse=True)
             
-            # C. Produtos Frequentes (Top 5 mais comprados no mês)
-            stmt_top_prods = (
+            # C. Produtos Frequentes: os mais comprados de cada categoria, para que
+            # o painel consiga filtrar pela fatia clicada na Distribuição de Gastos.
+            stmt_prods = (
                 select(
                     Produto.id,
                     Produto.descricao,
+                    Produto.categoria,
                     Produto.codigo_NCM_comercial,
                     Produto.sem_gtin,
                     func.count(ItemNotaFiscal.id).label("contagem")
@@ -147,44 +195,25 @@ def get_dashboard_data(user_id: int) -> list[dict[str, object]]:
                 .group_by(
                     Produto.id,
                     Produto.descricao,
+                    Produto.categoria,
                     Produto.codigo_NCM_comercial,
                     Produto.sem_gtin,
                 )
-                .order_by(text("contagem DESC"))
-                .limit(5)
+                .order_by(text("contagem DESC"), Produto.descricao)
             )
-            top_prods_res = session.execute(stmt_top_prods).all()
-            
+            por_categoria: dict[str, int] = {}
             produtos_frequentes = []
-            for prod_id, prod_desc, prod_ncm, prod_sem_gtin, _ in top_prods_res:
-                # Histórico de preços deste produto específico no mês corrente
-                stmt_history = (
-                    select(
-                        purchase_date_expr.label("data_compra"),
-                        ItemNotaFiscal.valor_unitario
-                    )
-                    .join(NotaFiscal, ItemNotaFiscal.id_nota_fiscal == NotaFiscal.id)
-                    .where(
-                        NotaFiscal.usuario_id == user_id,
-                        ItemNotaFiscal.id_produto == prod_id,
-                        purchase_date_expr >= start_date,
-                        purchase_date_expr < end_date
-                    )
-                    .order_by(text("data_compra ASC"))
-                )
-                history_res = session.execute(stmt_history).all()
-                
-                historico = []
-                for row_dt, row_preco in history_res:
-                    dt_str = row_dt.strftime("%d/%m") if row_dt else ""
-                    historico.append({
-                        "data": dt_str,
-                        "preco": float(row_preco)
-                    })
-                    
+            for prod_id, prod_desc, prod_cat, prod_ncm, prod_sem_gtin, contagem in session.execute(stmt_prods).all():
+                categoria = obter_categoria_por_ncm(prod_ncm, prod_cat)
+                if por_categoria.get(categoria, 0) >= TOP_PRODUTOS_POR_CATEGORIA:
+                    continue
+                por_categoria[categoria] = por_categoria.get(categoria, 0) + 1
+                historico = historico_por_produto.get(prod_id)
                 produtos_frequentes.append({
                     "nome": prod_desc,
-                    "historico": historico,
+                    "categoria": categoria,
+                    "ocorrencias": int(contagem or 0),
+                    "historico": historico.until(end_date) if historico else [],
                     "codigo_NCM_comercial": prod_ncm,
                     "sem_gtin": bool(prod_sem_gtin),
                 })

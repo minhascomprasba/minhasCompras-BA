@@ -194,12 +194,15 @@ class GastoPorCategoriaResponse(BaseModel):
 
 
 class HistoricoPrecoResponse(BaseModel):
-    data: str  # Formato DD/MM
+    data: str  # Formato DD/MM/AA
     preco: float
 
 
 class ProdutoFrequenteResponse(BaseModel):
     nome: str
+    # Mesma categoria usada em gastosPorCategoria: permite filtrar pela fatia do donut.
+    categoria: str = "Outros"
+    ocorrencias: int = 0
     historico: list[HistoricoPrecoResponse]
     codigo_NCM_comercial: str | None = None
     sem_gtin: bool = False
@@ -252,11 +255,17 @@ class ScraperDiaResponse(BaseModel):
     failed: int
 
 
+class TopProdutoHistoricoResponse(BaseModel):
+    periodo: str  # Rótulo do bucket do período (ex.: "Semana 2", "Out")
+    precoMedio: float
+
+
 class TopProdutoResponse(BaseModel):
     nome: str
     precoMedio: float
     variacaoPercentual: float
     ocorrencias: int = 0
+    historico: list[TopProdutoHistoricoResponse] = Field(default_factory=list)
 
 
 class AlcancePontoResponse(BaseModel):
