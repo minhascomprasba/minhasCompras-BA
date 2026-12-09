@@ -13,6 +13,7 @@ import { useAuth } from '../../features/auth/AuthContext';
 
 import { Alert } from '../../components/ui/alert';
 import { CircleNotchIcon as LoaderCircle } from '@phosphor-icons/react';
+
 function currentMonthKey(): string {
   const now = new Date();
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
@@ -31,10 +32,23 @@ export function DashboardPage() {
   );
 
   if (isLoading) {
-    return <div role="status" className="page-layout page-state gap-2 text-muted-foreground"><LoaderCircle className="size-6 animate-spin" aria-hidden="true" />Carregando indicadores...</div>;
+    return (
+      <div role="status" className="page-layout page-state gap-2 text-muted-foreground">
+        <LoaderCircle className="size-6 animate-spin" aria-hidden="true" />
+        Carregando indicadores...
+      </div>
+    );
   }
+
   if (isError || !data) {
-    return <div className="page-layout"><Alert variant="destructive"><strong>Erro ao carregar indicadores: </strong>{error?.message || 'Ocorreu um erro ao carregar os dados de gestão. Tente novamente mais tarde.'}</Alert></div>;
+    return (
+      <div className="page-layout">
+        <Alert variant="destructive">
+          <strong>Erro ao carregar indicadores: </strong>
+          {error?.message || 'Ocorreu um erro ao carregar os dados de gestão. Tente novamente mais tarde.'}
+        </Alert>
+      </div>
+    );
   }
 
   return (
@@ -59,7 +73,7 @@ export function DashboardPage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <AdminTopProducts produtos={data.topProdutos} />
+        <AdminTopProducts produtos={data.topProdutos} bucketLabel={data.bucketLabel} />
         <AdminMap alcance={data.alcanceGeografico} />
       </div>
 

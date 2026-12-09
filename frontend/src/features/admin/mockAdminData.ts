@@ -128,11 +128,67 @@ export function getMockAdminData(
         { dia: 'Dom', completed: 18, expired: 1, failed: 0 },
       ],
       topProdutos: [
-        { nome: 'Leite Integral 1L', precoMedio: 5.29, variacaoPercentual: 0.5, ocorrencias: 85 },
-        { nome: 'Pão Francês kg', precoMedio: 14.90, variacaoPercentual: 0.0, ocorrencias: 78 },
-        { nome: 'Café Moído 500g', precoMedio: 19.80, variacaoPercentual: 1.2, ocorrencias: 64 },
-        { nome: 'Manteiga 200g', precoMedio: 11.50, variacaoPercentual: -1.0, ocorrencias: 59 },
-        { nome: 'Queijo Mussarela 200g', precoMedio: 13.90, variacaoPercentual: 0.8, ocorrencias: 52 },
+        {
+          nome: 'Leite Integral 1L',
+          precoMedio: 5.29,
+          variacaoPercentual: 0.5,
+          ocorrencias: 85,
+          historico: [
+            { periodo: 'Seg', precoMedio: 5.25 },
+            { periodo: 'Ter', precoMedio: 5.26 },
+            { periodo: 'Qua', precoMedio: 5.28 },
+            { periodo: 'Qui', precoMedio: 5.27 },
+            { periodo: 'Sex', precoMedio: 5.29 },
+            { periodo: 'Sáb', precoMedio: 5.29 },
+            { periodo: 'Dom', precoMedio: 5.29 },
+          ],
+        },
+        {
+          nome: 'Pão Francês kg',
+          precoMedio: 14.90,
+          variacaoPercentual: 0.0,
+          ocorrencias: 78,
+          historico: [
+            { periodo: 'Seg', precoMedio: 14.90 },
+            { periodo: 'Ter', precoMedio: 14.90 },
+            { periodo: 'Qua', precoMedio: 14.90 },
+            { periodo: 'Sex', precoMedio: 14.90 },
+            { periodo: 'Dom', precoMedio: 14.90 },
+          ],
+        },
+        {
+          nome: 'Café Moído 500g',
+          precoMedio: 19.80,
+          variacaoPercentual: 1.2,
+          ocorrencias: 64,
+          historico: [
+            { periodo: 'Seg', precoMedio: 19.50 },
+            { periodo: 'Qua', precoMedio: 19.65 },
+            { periodo: 'Sex', precoMedio: 19.80 },
+          ],
+        },
+        {
+          nome: 'Manteiga 200g',
+          precoMedio: 11.50,
+          variacaoPercentual: -1.0,
+          ocorrencias: 59,
+          historico: [
+            { periodo: 'Ter', precoMedio: 11.60 },
+            { periodo: 'Qui', precoMedio: 11.55 },
+            { periodo: 'Sáb', precoMedio: 11.50 },
+          ],
+        },
+        {
+          nome: 'Queijo Mussarela 200g',
+          precoMedio: 13.90,
+          variacaoPercentual: 0.8,
+          ocorrencias: 52,
+          historico: [
+            { periodo: 'Seg', precoMedio: 13.80 },
+            { periodo: 'Qua', precoMedio: 13.85 },
+            { periodo: 'Sex', precoMedio: 13.90 },
+          ],
+        },
       ],
       alcanceGeografico: {
         totalCidades: 8,
@@ -142,15 +198,12 @@ export function getMockAdminData(
         pontos: MOCK_MAPA_PONTOS,
       },
       telemetria: {
-        canaisImportacao: [
-          { label: 'QR Code', percentual: 75, color: 'var(--brand-green)' },
-          { label: 'Foto / Arquivo', percentual: 16, color: 'var(--brand-blue-light)' },
-          { label: 'Chave Digitada', percentual: 9, color: 'var(--warning)' },
-        ],
         meiosPagamento: [
-          { label: 'Pix', percentual: 50, color: 'var(--brand-blue-light)' },
-          { label: 'Cartões', percentual: 35, color: '#ec4899' },
-          { label: 'Dinheiro', percentual: 15, color: 'var(--brand-green)' },
+          { label: 'Pix', percentual: 48, color: 'var(--brand-blue-light)' },
+          { label: 'Cartão de Crédito', percentual: 24, color: '#ec4899' },
+          { label: 'Cartão de Débito', percentual: 14, color: '#8b5cf6' },
+          { label: 'Dinheiro', percentual: 10, color: 'var(--brand-green)' },
+          { label: 'Vale Alimentação', percentual: 4, color: 'var(--warning)' },
         ],
         qualidadeCatalogo: { comGtin: 85, semGtin: 15, produtosCatalogados: 1180 },
       },
@@ -167,14 +220,13 @@ export function getMockAdminData(
     };
   }
 
-  // 2. MÊS A MÊS (Subtítulo enxuto e dados proporcionais ao mês selecionado)
+  // 2. MÊS A MÊS
   if (period === 'mes') {
     const [yearStr, monthStr] = selectedMonth.split('-');
     const year = parseInt(yearStr, 10) || 2026;
     const monthIndex = (parseInt(monthStr, 10) || 10) - 1;
     const monthName = MONTH_NAMES[monthIndex];
 
-    // Simula números proporcionais dependendo do mês escolhido
     const factor = (monthIndex + 1) / 10;
     const usuariosMes = Math.round(900 + 340 * factor);
     const notasMes = Math.round(5200 + 3230 * factor);
@@ -185,7 +237,7 @@ export function getMockAdminData(
       periodo: 'mes',
       periodoLabel: 'Mês a Mês',
       mesAno: `${monthName} ${year}`,
-      janelaLabel: `${monthName}/${year}`, // Subtítulo curto e limpo
+      janelaLabel: `${monthName}/${year}`,
       bucketLabel: 'Semana',
       kpis: [
         {
@@ -248,11 +300,66 @@ export function getMockAdminData(
         { dia: 'Semana 4', completed: 330, expired: 15, failed: 7 },
       ],
       topProdutos: [
-        { nome: 'Leite Integral 1L', precoMedio: 5.25, variacaoPercentual: 1.8, ocorrencias: 395 },
-        { nome: 'Arroz Tipo 1 5kg', precoMedio: 28.40, variacaoPercentual: -0.8, ocorrencias: 360 },
-        { nome: 'Café Moído 500g', precoMedio: 19.50, variacaoPercentual: 3.2, ocorrencias: 300 },
-        { nome: 'Óleo de Soja 900ml', precoMedio: 6.90, variacaoPercentual: 0.0, ocorrencias: 280 },
-        { nome: 'Feijão Carioca 1kg', precoMedio: 7.55, variacaoPercentual: -2.1, ocorrencias: 260 },
+        {
+          nome: 'Leite Integral 1L',
+          precoMedio: 5.25,
+          variacaoPercentual: 1.8,
+          ocorrencias: 395,
+          historico: [
+            { periodo: 'Semana 1', precoMedio: 5.16 },
+            { periodo: 'Semana 2', precoMedio: 5.21 },
+            { periodo: 'Semana 3', precoMedio: 5.24 },
+            { periodo: 'Semana 4', precoMedio: 5.25 },
+          ],
+        },
+        {
+          nome: 'Arroz Tipo 1 5kg',
+          precoMedio: 28.40,
+          variacaoPercentual: -0.8,
+          ocorrencias: 360,
+          historico: [
+            { periodo: 'Semana 1', precoMedio: 28.60 },
+            { periodo: 'Semana 2', precoMedio: 28.50 },
+            { periodo: 'Semana 3', precoMedio: 28.45 },
+            { periodo: 'Semana 4', precoMedio: 28.40 },
+          ],
+        },
+        {
+          nome: 'Café Moído 500g',
+          precoMedio: 19.50,
+          variacaoPercentual: 3.2,
+          ocorrencias: 300,
+          historico: [
+            { periodo: 'Semana 1', precoMedio: 18.90 },
+            { periodo: 'Semana 2', precoMedio: 19.10 },
+            { periodo: 'Semana 3', precoMedio: 19.30 },
+            { periodo: 'Semana 4', precoMedio: 19.50 },
+          ],
+        },
+        {
+          nome: 'Óleo de Soja 900ml',
+          precoMedio: 6.90,
+          variacaoPercentual: 0.0,
+          ocorrencias: 280,
+          historico: [
+            { periodo: 'Semana 1', precoMedio: 6.90 },
+            { periodo: 'Semana 2', precoMedio: 6.89 },
+            { periodo: 'Semana 3', precoMedio: 6.90 },
+            { periodo: 'Semana 4', precoMedio: 6.90 },
+          ],
+        },
+        {
+          nome: 'Feijão Carioca 1kg',
+          precoMedio: 7.55,
+          variacaoPercentual: -2.1,
+          ocorrencias: 260,
+          historico: [
+            { periodo: 'Semana 1', precoMedio: 7.70 },
+            { periodo: 'Semana 2', precoMedio: 7.65 },
+            { periodo: 'Semana 3', precoMedio: 7.58 },
+            { periodo: 'Semana 4', precoMedio: 7.55 },
+          ],
+        },
       ],
       alcanceGeografico: {
         totalCidades: 14,
@@ -262,15 +369,12 @@ export function getMockAdminData(
         pontos: MOCK_MAPA_PONTOS,
       },
       telemetria: {
-        canaisImportacao: [
-          { label: 'QR Code', percentual: 71, color: 'var(--brand-green)' },
-          { label: 'Foto / Arquivo', percentual: 19, color: 'var(--brand-blue-light)' },
-          { label: 'Chave Digitada', percentual: 10, color: 'var(--warning)' },
-        ],
         meiosPagamento: [
-          { label: 'Pix', percentual: 47, color: 'var(--brand-blue-light)' },
-          { label: 'Cartões', percentual: 37, color: '#ec4899' },
-          { label: 'Dinheiro', percentual: 16, color: 'var(--brand-green)' },
+          { label: 'Pix', percentual: 46, color: 'var(--brand-blue-light)' },
+          { label: 'Cartão de Crédito', percentual: 25, color: '#ec4899' },
+          { label: 'Cartão de Débito', percentual: 14, color: '#8b5cf6' },
+          { label: 'Dinheiro', percentual: 11, color: 'var(--brand-green)' },
+          { label: 'Vale Alimentação', percentual: 4, color: 'var(--warning)' },
         ],
         qualidadeCatalogo: { comGtin: 83, semGtin: 17, produtosCatalogados: 3950 },
       },
@@ -375,11 +479,66 @@ export function getMockAdminData(
         { dia: 'Dez', completed: 350, expired: 18, failed: 8 },
       ],
       topProdutos: [
-        { nome: 'Leite Integral 1L', precoMedio: 5.10, variacaoPercentual: 8.5, ocorrencias: 3850 },
-        { nome: 'Arroz Tipo 1 5kg', precoMedio: 27.80, variacaoPercentual: 6.1, ocorrencias: 3420 },
-        { nome: 'Café Moído 500g', precoMedio: 18.90, variacaoPercentual: 14.2, ocorrencias: 2950 },
-        { nome: 'Óleo de Soja 900ml', precoMedio: 6.70, variacaoPercentual: -3.5, ocorrencias: 2700 },
-        { nome: 'Feijão Carioca 1kg', precoMedio: 7.60, variacaoPercentual: 5.8, ocorrencias: 2550 },
+        {
+          nome: 'Leite Integral 1L',
+          precoMedio: 5.10,
+          variacaoPercentual: 8.5,
+          ocorrencias: 3850,
+          historico: [
+            { periodo: 'Jan', precoMedio: 4.70 },
+            { periodo: 'Abr', precoMedio: 4.85 },
+            { periodo: 'Jul', precoMedio: 5.00 },
+            { periodo: 'Out', precoMedio: 5.10 },
+          ],
+        },
+        {
+          nome: 'Arroz Tipo 1 5kg',
+          precoMedio: 27.80,
+          variacaoPercentual: 6.1,
+          ocorrencias: 3420,
+          historico: [
+            { periodo: 'Jan', precoMedio: 26.20 },
+            { periodo: 'Abr', precoMedio: 26.80 },
+            { periodo: 'Jul', precoMedio: 27.40 },
+            { periodo: 'Out', precoMedio: 27.80 },
+          ],
+        },
+        {
+          nome: 'Café Moído 500g',
+          precoMedio: 18.90,
+          variacaoPercentual: 14.2,
+          ocorrencias: 2950,
+          historico: [
+            { periodo: 'Jan', precoMedio: 16.50 },
+            { periodo: 'Abr', precoMedio: 17.20 },
+            { periodo: 'Jul', precoMedio: 18.10 },
+            { periodo: 'Out', precoMedio: 18.90 },
+          ],
+        },
+        {
+          nome: 'Óleo de Soja 900ml',
+          precoMedio: 6.70,
+          variacaoPercentual: -3.5,
+          ocorrencias: 2700,
+          historico: [
+            { periodo: 'Jan', precoMedio: 6.95 },
+            { periodo: 'Abr', precoMedio: 6.85 },
+            { periodo: 'Jul', precoMedio: 6.75 },
+            { periodo: 'Out', precoMedio: 6.70 },
+          ],
+        },
+        {
+          nome: 'Feijão Carioca 1kg',
+          precoMedio: 7.60,
+          variacaoPercentual: 5.8,
+          ocorrencias: 2550,
+          historico: [
+            { periodo: 'Jan', precoMedio: 7.18 },
+            { periodo: 'Abr', precoMedio: 7.35 },
+            { periodo: 'Jul', precoMedio: 7.50 },
+            { periodo: 'Out', precoMedio: 7.60 },
+          ],
+        },
       ],
       alcanceGeografico: {
         totalCidades: 26,
@@ -389,15 +548,12 @@ export function getMockAdminData(
         pontos: MOCK_MAPA_PONTOS,
       },
       telemetria: {
-        canaisImportacao: [
-          { label: 'QR Code', percentual: 69, color: 'var(--brand-green)' },
-          { label: 'Foto / Arquivo', percentual: 20, color: 'var(--brand-blue-light)' },
-          { label: 'Chave Digitada', percentual: 11, color: 'var(--warning)' },
-        ],
         meiosPagamento: [
           { label: 'Pix', percentual: 45, color: 'var(--brand-blue-light)' },
-          { label: 'Cartões', percentual: 39, color: '#ec4899' },
-          { label: 'Dinheiro', percentual: 16, color: 'var(--brand-green)' },
+          { label: 'Cartão de Crédito', percentual: 26, color: '#ec4899' },
+          { label: 'Cartão de Débito', percentual: 15, color: '#8b5cf6' },
+          { label: 'Dinheiro', percentual: 10, color: 'var(--brand-green)' },
+          { label: 'Vale Alimentação', percentual: 4, color: 'var(--warning)' },
         ],
         qualidadeCatalogo: { comGtin: 80, semGtin: 20, produtosCatalogados: 42890 },
       },
@@ -414,13 +570,13 @@ export function getMockAdminData(
     };
   }
 
-  // 4. GERAL / TODO O HISTÓRICO (Subtítulo enxuto e números consolidados)
+  // 4. GERAL / TODO O HISTÓRICO
   if (period === 'geral') {
     return {
       periodo: 'geral',
       periodoLabel: 'Geral (Todo o Histórico)',
       mesAno: 'Todo o Histórico',
-      janelaLabel: 'Desde 2023', // Subtítulo curto e limpo!
+      janelaLabel: 'Desde 2023',
       bucketLabel: 'Ano',
       kpis: [
         {
@@ -483,11 +639,66 @@ export function getMockAdminData(
         { dia: '2026', completed: 7950, expired: 330, failed: 150 },
       ],
       topProdutos: [
-        { nome: 'Leite Integral 1L', precoMedio: 4.85, variacaoPercentual: 14.5, ocorrencias: 5200 },
-        { nome: 'Arroz Tipo 1 5kg', precoMedio: 25.90, variacaoPercentual: 18.2, ocorrencias: 4600 },
-        { nome: 'Café Moído 500g', precoMedio: 17.50, variacaoPercentual: 24.1, ocorrencias: 4100 },
-        { nome: 'Óleo de Soja 900ml', precoMedio: 6.40, variacaoPercentual: 5.0, ocorrencias: 3800 },
-        { nome: 'Feijão Carioca 1kg', precoMedio: 7.10, variacaoPercentual: 12.0, ocorrencias: 3500 },
+        {
+          nome: 'Leite Integral 1L',
+          precoMedio: 4.85,
+          variacaoPercentual: 14.5,
+          ocorrencias: 5200,
+          historico: [
+            { periodo: '2023', precoMedio: 4.25 },
+            { periodo: '2024', precoMedio: 4.55 },
+            { periodo: '2025', precoMedio: 4.75 },
+            { periodo: '2026', precoMedio: 4.85 },
+          ],
+        },
+        {
+          nome: 'Arroz Tipo 1 5kg',
+          precoMedio: 25.90,
+          variacaoPercentual: 18.2,
+          ocorrencias: 4600,
+          historico: [
+            { periodo: '2023', precoMedio: 21.90 },
+            { periodo: '2024', precoMedio: 23.50 },
+            { periodo: '2025', precoMedio: 24.80 },
+            { periodo: '2026', precoMedio: 25.90 },
+          ],
+        },
+        {
+          nome: 'Café Moído 500g',
+          precoMedio: 17.50,
+          variacaoPercentual: 24.1,
+          ocorrencias: 4100,
+          historico: [
+            { periodo: '2023', precoMedio: 14.10 },
+            { periodo: '2024', precoMedio: 15.40 },
+            { periodo: '2025', precoMedio: 16.50 },
+            { periodo: '2026', precoMedio: 17.50 },
+          ],
+        },
+        {
+          nome: 'Óleo de Soja 900ml',
+          precoMedio: 6.40,
+          variacaoPercentual: 5.0,
+          ocorrencias: 3800,
+          historico: [
+            { periodo: '2023', precoMedio: 6.10 },
+            { periodo: '2024', precoMedio: 6.25 },
+            { periodo: '2025', precoMedio: 6.35 },
+            { periodo: '2026', precoMedio: 6.40 },
+          ],
+        },
+        {
+          nome: 'Feijão Carioca 1kg',
+          precoMedio: 7.10,
+          variacaoPercentual: 12.0,
+          ocorrencias: 3500,
+          historico: [
+            { periodo: '2023', precoMedio: 6.35 },
+            { periodo: '2024', precoMedio: 6.70 },
+            { periodo: '2025', precoMedio: 6.95 },
+            { periodo: '2026', precoMedio: 7.10 },
+          ],
+        },
       ],
       alcanceGeografico: {
         totalCidades: 34,
@@ -497,15 +708,12 @@ export function getMockAdminData(
         pontos: MOCK_MAPA_PONTOS,
       },
       telemetria: {
-        canaisImportacao: [
-          { label: 'QR Code', percentual: 65, color: 'var(--brand-green)' },
-          { label: 'Foto / Arquivo', percentual: 22, color: 'var(--brand-blue-light)' },
-          { label: 'Chave Digitada', percentual: 13, color: 'var(--warning)' },
-        ],
         meiosPagamento: [
           { label: 'Pix', percentual: 42, color: 'var(--brand-blue-light)' },
-          { label: 'Cartões', percentual: 41, color: '#ec4899' },
-          { label: 'Dinheiro', percentual: 17, color: 'var(--brand-green)' },
+          { label: 'Cartão de Crédito', percentual: 27, color: '#ec4899' },
+          { label: 'Cartão de Débito', percentual: 16, color: '#8b5cf6' },
+          { label: 'Dinheiro', percentual: 11, color: 'var(--brand-green)' },
+          { label: 'Vale Alimentação', percentual: 4, color: 'var(--warning)' },
         ],
         qualidadeCatalogo: { comGtin: 78, semGtin: 22, produtosCatalogados: 42890 },
       },
@@ -590,11 +798,66 @@ export function getMockAdminData(
       { dia: 'Semana 4', completed: 340, expired: 14, failed: 6 },
     ],
     topProdutos: [
-      { nome: 'Leite Integral 1L', precoMedio: 5.29, variacaoPercentual: 2.1, ocorrencias: 412 },
-      { nome: 'Arroz Tipo 1 5kg', precoMedio: 28.50, variacaoPercentual: -1.2, ocorrencias: 380 },
-      { nome: 'Café Moído 500g', precoMedio: 19.80, variacaoPercentual: 4.5, ocorrencias: 315 },
-      { nome: 'Óleo de Soja 900ml', precoMedio: 6.89, variacaoPercentual: 0.0, ocorrencias: 290 },
-      { nome: 'Feijão Carioca 1kg', precoMedio: 7.49, variacaoPercentual: -3.4, ocorrencias: 275 },
+      {
+        nome: 'Leite Integral 1L',
+        precoMedio: 5.29,
+        variacaoPercentual: 2.1,
+        ocorrencias: 412,
+        historico: [
+          { periodo: 'Semana 1', precoMedio: 5.18 },
+          { periodo: 'Semana 2', precoMedio: 5.22 },
+          { periodo: 'Semana 3', precoMedio: 5.25 },
+          { periodo: 'Semana 4', precoMedio: 5.29 },
+        ],
+      },
+      {
+        nome: 'Arroz Tipo 1 5kg',
+        precoMedio: 28.50,
+        variacaoPercentual: -1.2,
+        ocorrencias: 380,
+        historico: [
+          { periodo: 'Semana 1', precoMedio: 28.84 },
+          { periodo: 'Semana 2', precoMedio: 28.70 },
+          { periodo: 'Semana 3', precoMedio: 28.58 },
+          { periodo: 'Semana 4', precoMedio: 28.50 },
+        ],
+      },
+      {
+        nome: 'Café Moído 500g',
+        precoMedio: 19.80,
+        variacaoPercentual: 4.5,
+        ocorrencias: 315,
+        historico: [
+          { periodo: 'Semana 1', precoMedio: 18.95 },
+          { periodo: 'Semana 2', precoMedio: 19.25 },
+          { periodo: 'Semana 3', precoMedio: 19.60 },
+          { periodo: 'Semana 4', precoMedio: 19.80 },
+        ],
+      },
+      {
+        nome: 'Óleo de Soja 900ml',
+        precoMedio: 6.89,
+        variacaoPercentual: 0.0,
+        ocorrencias: 290,
+        historico: [
+          { periodo: 'Semana 1', precoMedio: 6.89 },
+          { periodo: 'Semana 2', precoMedio: 6.88 },
+          { periodo: 'Semana 3', precoMedio: 6.89 },
+          { periodo: 'Semana 4', precoMedio: 6.89 },
+        ],
+      },
+      {
+        nome: 'Feijão Carioca 1kg',
+        precoMedio: 7.49,
+        variacaoPercentual: -3.4,
+        ocorrencias: 275,
+        historico: [
+          { periodo: 'Semana 1', precoMedio: 7.75 },
+          { periodo: 'Semana 2', precoMedio: 7.68 },
+          { periodo: 'Semana 3', precoMedio: 7.55 },
+          { periodo: 'Semana 4', precoMedio: 7.49 },
+        ],
+      },
     ],
     alcanceGeografico: {
       totalCidades: 14,
@@ -604,15 +867,12 @@ export function getMockAdminData(
       pontos: MOCK_MAPA_PONTOS,
     },
     telemetria: {
-      canaisImportacao: [
-        { label: 'QR Code', percentual: 72, color: 'var(--brand-green)' },
-        { label: 'Foto / Arquivo', percentual: 18, color: 'var(--brand-blue-light)' },
-        { label: 'Chave Digitada', percentual: 10, color: 'var(--warning)' },
-      ],
       meiosPagamento: [
         { label: 'Pix', percentual: 46, color: 'var(--brand-blue-light)' },
-        { label: 'Cartões', percentual: 38, color: '#ec4899' },
-        { label: 'Dinheiro', percentual: 16, color: 'var(--brand-green)' },
+        { label: 'Cartão de Crédito', percentual: 24, color: '#ec4899' },
+        { label: 'Cartão de Débito', percentual: 14, color: '#8b5cf6' },
+        { label: 'Dinheiro', percentual: 12, color: 'var(--brand-green)' },
+        { label: 'Vale Alimentação', percentual: 4, color: 'var(--warning)' },
       ],
       qualidadeCatalogo: { comGtin: 82, semGtin: 18, produtosCatalogados: 42890 },
     },

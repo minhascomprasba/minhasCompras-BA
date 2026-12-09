@@ -11,6 +11,8 @@ export interface HistoricoPreco {
 
 export interface ProdutoFrequente {
   nome: string;
+  categoria?: string;
+  ocorrencias?: number;
   historico: HistoricoPreco[];
   codigo_NCM_comercial?: string | null;
   sem_gtin?: boolean;

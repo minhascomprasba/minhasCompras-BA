@@ -35,11 +35,17 @@ export interface ScraperDia {
   failed: number;
 }
 
+export interface TopProdutoHistorico {
+  periodo: string;
+  precoMedio: number;
+}
+
 export interface TopProduto {
   nome: string;
   precoMedio: number;
   variacaoPercentual: number;
   ocorrencias: number;
+  historico?: TopProdutoHistorico[];
 }
 
 export interface AlcancePonto {
@@ -74,7 +80,7 @@ export interface QualidadeCatalogo {
 }
 
 export interface AdminTelemetria {
-  canaisImportacao: TelemetriaSlice[];
+  canaisImportacao?: TelemetriaSlice[];
   meiosPagamento: TelemetriaSlice[];
   qualidadeCatalogo: QualidadeCatalogo;
 }
@@ -126,6 +132,7 @@ export interface PaginatedAdminUsuarios {
   total: number;
   resumo_perfis: Record<string, number>;
 }
+
 export interface DeleteUsuarioResponse {
   status: 'PENDING_DELETION';
   scheduled_at: string;
