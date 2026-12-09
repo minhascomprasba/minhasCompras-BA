@@ -17,6 +17,8 @@ export const mockDashboardData: DashboardData[] = [
     produtosFrequentes: [
       {
         nome: 'Leite Integral 1L',
+        categoria: 'Mercado',
+        ocorrencias: 8,
         historico: [
           { data: '02/06', preco: 4.89 },
           { data: '08/06', preco: 4.99 },
@@ -26,6 +28,8 @@ export const mockDashboardData: DashboardData[] = [
       },
       {
         nome: 'Arroz Integral 1kg',
+        categoria: 'Mercado',
+        ocorrencias: 6,
         historico: [
           { data: '02/06', preco: 7.20 },
           { data: '12/06', preco: 7.45 },
@@ -34,6 +38,8 @@ export const mockDashboardData: DashboardData[] = [
       },
       {
         nome: 'Café Torrado 500g',
+        categoria: 'Mercado',
+        ocorrencias: 4,
         historico: [
           { data: '05/06', preco: 18.90 },
           { data: '18/06', preco: 19.50 }
@@ -41,6 +47,8 @@ export const mockDashboardData: DashboardData[] = [
       },
       {
         nome: 'Azeite Extra Virgem 500ml',
+        categoria: 'Alimentação',
+        ocorrencias: 3,
         historico: [
           { data: '02/06', preco: 38.90 },
           { data: '15/06', preco: 41.20 }
@@ -48,6 +56,8 @@ export const mockDashboardData: DashboardData[] = [
       },
       {
         nome: 'Pão de Forma 500g',
+        categoria: 'Alimentação',
+        ocorrencias: 5,
         historico: [
           { data: '02/06', preco: 8.49 },
           { data: '08/06', preco: 8.59 },
@@ -76,6 +86,8 @@ export const mockDashboardData: DashboardData[] = [
     produtosFrequentes: [
       {
         nome: 'Leite Integral 1L',
+        categoria: 'Mercado',
+        ocorrencias: 7,
         historico: [
           { data: '03/05', preco: 4.69 },
           { data: '10/05', preco: 4.79 },
@@ -85,6 +97,8 @@ export const mockDashboardData: DashboardData[] = [
       },
       {
         nome: 'Arroz Integral 1kg',
+        categoria: 'Mercado',
+        ocorrencias: 5,
         historico: [
           { data: '03/05', preco: 6.95 },
           { data: '15/05', preco: 7.20 }
@@ -92,6 +106,8 @@ export const mockDashboardData: DashboardData[] = [
       },
       {
         nome: 'Café Torrado 500g',
+        categoria: 'Mercado',
+        ocorrencias: 4,
         historico: [
           { data: '05/05', preco: 18.50 },
           { data: '20/05', preco: 18.90 }
@@ -99,6 +115,8 @@ export const mockDashboardData: DashboardData[] = [
       },
       {
         nome: 'Azeite Extra Virgem 500ml',
+        categoria: 'Alimentação',
+        ocorrencias: 3,
         historico: [
           { data: '03/05', preco: 37.50 },
           { data: '17/05', preco: 38.90 }
@@ -106,6 +124,8 @@ export const mockDashboardData: DashboardData[] = [
       },
       {
         nome: 'Pão de Forma 500g',
+        categoria: 'Alimentação',
+        ocorrencias: 5,
         historico: [
           { data: '03/05', preco: 8.29 },
           { data: '12/05', preco: 8.49 },
@@ -133,6 +153,8 @@ export const mockDashboardData: DashboardData[] = [
     produtosFrequentes: [
       {
         nome: 'Leite Integral 1L',
+        categoria: 'Mercado',
+        ocorrencias: 6,
         historico: [
           { data: '02/04', preco: 4.49 },
           { data: '12/04', preco: 4.59 },
@@ -141,6 +163,8 @@ export const mockDashboardData: DashboardData[] = [
       },
       {
         nome: 'Arroz Integral 1kg',
+        categoria: 'Mercado',
+        ocorrencias: 4,
         historico: [
           { data: '02/04', preco: 6.80 },
           { data: '15/04', preco: 6.95 }
@@ -148,6 +172,8 @@ export const mockDashboardData: DashboardData[] = [
       },
       {
         nome: 'Café Torrado 500g',
+        categoria: 'Mercado',
+        ocorrencias: 3,
         historico: [
           { data: '05/04', preco: 17.90 },
           { data: '18/04', preco: 18.50 }
@@ -155,6 +181,8 @@ export const mockDashboardData: DashboardData[] = [
       },
       {
         nome: 'Azeite Extra Virgem 500ml',
+        categoria: 'Alimentação',
+        ocorrencias: 2,
         historico: [
           { data: '02/04', preco: 36.90 },
           { data: '20/04', preco: 37.50 }
@@ -162,11 +190,16 @@ export const mockDashboardData: DashboardData[] = [
       },
       {
         nome: 'Pão de Forma 500g',
+        categoria: 'Alimentação',
+        ocorrencias: 4,
         historico: [
           { data: '02/04', preco: 7.99 },
           { data: '15/04', preco: 8.29 }
         ]
       }
+    ],
+    gruposNcmSemGtin: [
+      { ncm: '21069090', categoria: 'Mercado', quantidade_produtos: 2, valor_total: 45.80 }
     ]
   }
 ];

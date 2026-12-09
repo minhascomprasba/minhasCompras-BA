@@ -5,10 +5,11 @@ import { useAuth } from '../../features/auth/AuthContext';
 import { useDashboard } from '../../features/dashboard/hooks/useDashboard';
 import { CategoryDonutChart } from '../../features/dashboard/components/CategoryDonutChart';
 import { PriceEvolutionChart } from '../../features/dashboard/components/PriceEvolutionChart';
+import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardAction, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Alert } from '@/components/ui/alert';
-import { CaretLeftIcon as ChevronLeft, CaretRightIcon as ChevronRight, WarningCircleIcon as CircleAlert, CircleNotchIcon as LoaderCircle, ReceiptIcon as Receipt, UploadSimpleIcon as Upload } from '@phosphor-icons/react';
+import { CaretLeftIcon as ChevronLeft, CaretRightIcon as ChevronRight, WarningCircleIcon as CircleAlert, CircleNotchIcon as LoaderCircle, ReceiptIcon as Receipt, UploadSimpleIcon as Upload, XIcon as X } from '@phosphor-icons/react';
 import { DashboardMetrics } from '@/features/dashboard/components/DashboardMetrics';
 import { formatCurrency } from '@/features/dashboard/format';
 
@@ -28,6 +29,7 @@ export function DashboardPage() {
 
   const [monthIndex, setMonthIndex] = useState(0);
   const [monthInitialized, setMonthInitialized] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [selectedProductName, setSelectedProductName] = useState('');
 
   useEffect(() => {
@@ -86,15 +88,34 @@ export function DashboardPage() {
   const activeMonthIndex = monthIndex >= dashboardData.length ? dashboardData.length - 1 : monthIndex;
   const currentData = dashboardData[activeMonthIndex];
 
+  const activeCategory =
+    selectedCategory &&
+    currentData.gastosPorCategoria.some((item) => item.categoria === selectedCategory)
+      ? selectedCategory
+      : null;
+
+  const filteredProducts = activeCategory
+    ? currentData.produtosFrequentes.filter(
+        (produto) => (produto.categoria ?? 'Outros') === activeCategory
+      )
+    : currentData.produtosFrequentes;
+
+  const filteredSemGtin =
+    activeCategory && currentData.gruposNcmSemGtin
+      ? currentData.gruposNcmSemGtin.filter((grupo) => grupo.categoria === activeCategory)
+      : currentData.gruposNcmSemGtin ?? [];
+
   const handlePrevMonth = () => {
     if (activeMonthIndex < dashboardData.length - 1) {
       setMonthIndex(activeMonthIndex + 1);
+      setSelectedCategory(null);
     }
   };
 
   const handleNextMonth = () => {
     if (activeMonthIndex > 0) {
       setMonthIndex(activeMonthIndex - 1);
+      setSelectedCategory(null);
     }
   };
 
@@ -136,9 +157,31 @@ export function DashboardPage() {
         <Card className="min-w-0 overflow-visible">
           <CardHeader>
             <CardTitle>Distribuição de Gastos</CardTitle>
+            <CardDescription>
+              {activeCategory
+                ? `Filtrando por: ${activeCategory}`
+                : 'Clique em uma categoria para filtrar os painéis'}
+            </CardDescription>
+            {activeCategory && (
+              <CardAction>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setSelectedCategory(null)}
+                >
+                  <X className="size-3.5" aria-hidden="true" />
+                  Limpar filtro
+                </Button>
+              </CardAction>
+            )}
           </CardHeader>
           <CardContent className="min-w-0">
-            <CategoryDonutChart data={currentData.gastosPorCategoria} />
+            <CategoryDonutChart
+              data={currentData.gastosPorCategoria}
+              selectedCategory={activeCategory}
+              onCategorySelect={setSelectedCategory}
+            />
           </CardContent>
         </Card>
 
@@ -146,12 +189,30 @@ export function DashboardPage() {
         <Card className="min-w-0 overflow-visible">
           <CardHeader>
             <CardTitle>Evolução de Preço por Produto</CardTitle>
-            {selectedProductName && (
-              <CardDescription>Produto: {selectedProductName}</CardDescription>
+            {(selectedProductName || activeCategory) && (
+              <CardDescription>
+                {activeCategory ? `Categoria: ${activeCategory}` : ''}
+                {activeCategory && selectedProductName ? ' · ' : ''}
+                {selectedProductName ? `Produto: ${selectedProductName}` : ''}
+              </CardDescription>
+            )}
+            {activeCategory && (
+              <CardAction>
+                <Badge variant="secondary">{activeCategory}</Badge>
+              </CardAction>
             )}
           </CardHeader>
           <CardContent className="min-h-64 min-w-0">
-            <PriceEvolutionChart key={currentData.mesAno} data={currentData.produtosFrequentes} onProductSelect={setSelectedProductName} />
+            <PriceEvolutionChart
+              key={`${currentData.mesAno}-${activeCategory ?? 'all'}`}
+              data={filteredProducts}
+              onProductSelect={setSelectedProductName}
+              emptyMessage={
+                activeCategory
+                  ? `Nenhum produto frequente encontrado na categoria ${activeCategory}.`
+                  : undefined
+              }
+            />
           </CardContent>
         </Card>
       </div>
@@ -161,43 +222,55 @@ export function DashboardPage() {
           <CardHeader>
             <CardTitle>Produtos sem GTIN agrupados por NCM</CardTitle>
             <CardDescription>
-              Itens identificados com EAN &quot;SEM GTIN&quot;, agrupados pelo código NCM
+              {activeCategory
+                ? `Itens identificados com EAN "SEM GTIN" na categoria ${activeCategory}`
+                : 'Itens identificados com EAN "SEM GTIN", agrupados pelo código NCM'}
             </CardDescription>
+            {activeCategory && (
+              <CardAction>
+                <Badge variant="secondary">{activeCategory}</Badge>
+              </CardAction>
+            )}
           </CardHeader>
-          <div className="overflow-x-auto px-4">
-            <Table className="w-full text-sm">
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Descrição / NCM</TableHead>
-                  <TableHead>Categoria</TableHead>
-                  <TableHead className="text-center">Produtos</TableHead>
-                  <TableHead className="text-right">Total (R$)</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {currentData.gruposNcmSemGtin.map((grupo) => (
-                  <TableRow key={grupo.ncm}>
-                    <TableCell>
-                      <div className="mb-0.5 font-medium">
-                        {grupo.produto_nome || 'Produto sem nome'}
-                      </div>
-                      <div className="font-mono text-xs text-muted-foreground">
-                        NCM: {grupo.ncm}
-                      </div>
-                    </TableCell>
-                    <TableCell>{grupo.categoria}</TableCell>
-                    <TableCell className="text-center">{grupo.quantidade_produtos}</TableCell>
-                    <TableCell className="text-right font-semibold tabular-nums">
-                      {formatCurrency(grupo.valor_total)}
-                    </TableCell>
+          {filteredSemGtin.length === 0 ? (
+            <CardContent className="py-8 text-center text-sm text-muted-foreground">
+              Nenhum produto sem GTIN encontrado na categoria {activeCategory}.
+            </CardContent>
+          ) : (
+            <div className="overflow-x-auto px-4">
+              <Table className="w-full text-sm">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Descrição / NCM</TableHead>
+                    <TableHead>Categoria</TableHead>
+                    <TableHead className="text-center">Produtos</TableHead>
+                    <TableHead className="text-right">Total (R$)</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+                </TableHeader>
+                <TableBody>
+                  {filteredSemGtin.map((grupo) => (
+                    <TableRow key={grupo.ncm}>
+                      <TableCell>
+                        <div className="mb-0.5 font-medium">
+                          {grupo.produto_nome || 'Produto sem nome'}
+                        </div>
+                        <div className="font-mono text-xs text-muted-foreground">
+                          NCM: {grupo.ncm}
+                        </div>
+                      </TableCell>
+                      <TableCell>{grupo.categoria}</TableCell>
+                      <TableCell className="text-center">{grupo.quantidade_produtos}</TableCell>
+                      <TableCell className="text-right font-semibold tabular-nums">
+                        {formatCurrency(grupo.valor_total)}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          )}
         </Card>
       )}
     </div>
   );
 }
-

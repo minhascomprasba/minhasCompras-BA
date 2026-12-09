@@ -2,8 +2,6 @@ import { Card } from '../../../components/ui/card';
 import type { AdminTelemetria, QualidadeCatalogo, TelemetriaSlice } from '../types';
 import { InfoTooltip } from './InfoTooltip';
 
-const CHANNELS_TOOLTIP =
-  'Formatos utilizados pelos usuários para ler a nota: QR Code pela câmera, foto ou chave digitada.';
 const PAYMENTS_TOOLTIP =
   'Distribuição das formas de pagamento registradas nas notas fiscais.';
 const CATALOG_TOOLTIP =
@@ -46,23 +44,25 @@ interface DonutLegendProps {
 
 function DonutLegend({ slices, total }: DonutLegendProps) {
   return (
-    <ul className="m-0 flex list-none flex-col gap-2 p-0">
-      {slices.map((slice) => (
-        <li key={slice.label} className="flex items-center justify-between gap-2 text-sm text-muted-foreground">
-          <span className="flex items-center gap-2">
-            <span className="inline-block size-3 shrink-0 rounded-sm" style={{ background: slice.color }} />
-            {slice.label}
-          </span>
-          <span className="font-medium text-foreground tabular-nums">{slice.percentual}%</span>
-        </li>
-      ))}
-      {total !== undefined && (
-        <li className="flex items-center justify-between gap-2 text-sm text-muted-foreground">
-          <span className="flex items-center gap-2">Total no período</span>
-          <span className="font-medium text-foreground tabular-nums">{total}</span>
-        </li>
-      )}
-    </ul>
+    <div className="max-h-60 overflow-y-auto pr-1">
+      <ul className="m-0 flex list-none flex-col gap-2 p-0">
+        {slices.map((slice) => (
+          <li key={slice.label} className="flex items-center justify-between gap-2 text-sm text-muted-foreground">
+            <span className="flex min-w-0 items-center gap-2 truncate">
+              <span className="inline-block size-3 shrink-0 rounded-sm" style={{ background: slice.color }} />
+              <span className="truncate">{slice.label}</span>
+            </span>
+            <span className="shrink-0 font-medium text-foreground tabular-nums">{slice.percentual}%</span>
+          </li>
+        ))}
+        {total !== undefined && (
+          <li className="flex items-center justify-between gap-2 border-t border-border pt-2 text-sm text-muted-foreground">
+            <span className="flex items-center gap-2 font-medium">Total no período</span>
+            <span className="font-semibold text-foreground tabular-nums">{total}</span>
+          </li>
+        )}
+      </ul>
+    </div>
   );
 }
 
@@ -84,18 +84,7 @@ function CatalogQuality({ qualidade }: { qualidade: QualidadeCatalogo }) {
 
 export function AdminTelemetryGrid({ telemetria }: AdminTelemetryGridProps) {
   return (
-    <div className="grid gap-6 lg:grid-cols-3">
-      <Card className="gap-4 px-4">
-        <div className="flex items-center justify-between gap-2">
-          <h3 className="m-0 text-base font-medium text-foreground">Canais de Entrada</h3>
-          <InfoTooltip content={CHANNELS_TOOLTIP} />
-        </div>
-        <div className="flex h-32 items-center justify-center">
-          <DonutRing slices={telemetria.canaisImportacao} />
-        </div>
-        <DonutLegend slices={telemetria.canaisImportacao} />
-      </Card>
-
+    <div className="grid gap-6 lg:grid-cols-2">
       <Card className="gap-4 px-4">
         <div className="flex items-center justify-between gap-2">
           <h3 className="m-0 text-base font-medium text-foreground">Formas de Pagamento</h3>
