@@ -11,6 +11,32 @@ import { Alert } from '@/components/ui/alert';
 import { CaretLeftIcon as ChevronLeft, CaretRightIcon as ChevronRight, WarningCircleIcon as CircleAlert, CircleNotchIcon as LoaderCircle, XIcon as X } from '@phosphor-icons/react';
 import { DashboardMetrics } from '@/features/dashboard/components/DashboardMetrics';
 import { formatCurrency } from '@/features/dashboard/format';
+import type { DashboardData, ProdutoFrequente } from '@/features/dashboard/types';
+
+/** Une produtos de todos os meses para o gráfico de evolução (histórico completo). */
+function mergeProductsAcrossMonths(months: DashboardData[]): ProdutoFrequente[] {
+  const byName = new Map<string, ProdutoFrequente>();
+  for (const month of months) {
+    for (const product of month.produtosFrequentes) {
+      const previous = byName.get(product.nome);
+      if (!previous) {
+        byName.set(product.nome, { ...product });
+        continue;
+      }
+      const historico =
+        product.historico.length > previous.historico.length ? product.historico : previous.historico;
+      byName.set(product.nome, {
+        ...previous,
+        ocorrencias: (previous.ocorrencias ?? 0) + (product.ocorrencias ?? 0),
+        historico,
+        sem_gtin: Boolean(previous.sem_gtin) || Boolean(product.sem_gtin),
+      });
+    }
+  }
+  return Array.from(byName.values()).sort(
+    (a, b) => (b.ocorrencias ?? 0) - (a.ocorrencias ?? 0) || a.nome.localeCompare(b.nome)
+  );
+}
 
 const MONTHS_PT = [
   'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
@@ -73,11 +99,11 @@ export function DashboardPage() {
       ? selectedCategory
       : null;
 
+  // Evolução de preço: todos os produtos do usuário (não só do mês selecionado).
+  const allTimeProducts = mergeProductsAcrossMonths(dashboardData);
   const filteredProducts = activeCategory
-    ? currentData.produtosFrequentes.filter(
-        (produto) => (produto.categoria ?? 'Outros') === activeCategory
-      )
-    : currentData.produtosFrequentes;
+    ? allTimeProducts.filter((produto) => (produto.categoria ?? 'Outros') === activeCategory)
+    : allTimeProducts;
 
   const filteredSemGtin =
     activeCategory && currentData.gruposNcmSemGtin
@@ -183,13 +209,13 @@ export function DashboardPage() {
           </CardHeader>
           <CardContent className="min-h-64 min-w-0">
             <PriceEvolutionChart
-              key={`${currentData.mesAno}-${activeCategory ?? 'all'}`}
+              key={`${activeCategory ?? 'all'}`}
               data={filteredProducts}
               onProductSelect={setSelectedProductName}
               emptyMessage={
                 activeCategory
-                  ? `Nenhum produto encontrado na categoria ${activeCategory} neste mês.`
-                  : 'Nenhum produto comprado neste mês.'
+                  ? `Nenhum produto encontrado na categoria ${activeCategory}.`
+                  : 'Nenhum produto comprado ainda.'
               }
             />
           </CardContent>
