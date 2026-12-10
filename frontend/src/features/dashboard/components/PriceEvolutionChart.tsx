@@ -132,7 +132,7 @@ export function PriceEvolutionChart({
 
       {activeProduct && activeProduct.historico.length === 1 && (
         <p className="m-0 text-xs text-muted-foreground">
-          Apenas um registro de compra encontrado até este mês; novas compras formarão a linha de evolução.
+          Apenas um registro de compra encontrado; novas compras em outros meses formarão a linha de evolução.
         </p>
       )}
     </div>

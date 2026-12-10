@@ -1,15 +1,14 @@
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useAuth } from '../../features/auth/AuthContext';
 import { useDashboard } from '../../features/dashboard/hooks/useDashboard';
 import { CategoryDonutChart } from '../../features/dashboard/components/CategoryDonutChart';
 import { PriceEvolutionChart } from '../../features/dashboard/components/PriceEvolutionChart';
 import { Badge } from '@/components/ui/badge';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { Card, CardAction, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Alert } from '@/components/ui/alert';
-import { CaretLeftIcon as ChevronLeft, CaretRightIcon as ChevronRight, WarningCircleIcon as CircleAlert, CircleNotchIcon as LoaderCircle, ReceiptIcon as Receipt, UploadSimpleIcon as Upload, XIcon as X } from '@phosphor-icons/react';
+import { CaretLeftIcon as ChevronLeft, CaretRightIcon as ChevronRight, WarningCircleIcon as CircleAlert, CircleNotchIcon as LoaderCircle, XIcon as X } from '@phosphor-icons/react';
 import { DashboardMetrics } from '@/features/dashboard/components/DashboardMetrics';
 import { formatCurrency } from '@/features/dashboard/format';
 
@@ -60,26 +59,6 @@ export function DashboardPage() {
             Ocorreu um erro ao carregar as informações do dashboard. Por favor, tente novamente mais tarde.
           </p>
         </Alert>
-      </div>
-    );
-  }
-
-  if (dashboardData.length === 0) {
-    return (
-      <div data-scope="dashboard" className="page-layout page-state">
-        <Card className="max-w-lg p-6 text-center">
-          <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-primary/10 text-primary">
-            <Receipt className="size-5 shrink-0" aria-hidden="true" />
-          </div>
-          <h2 className="mb-0 text-2xl">Seu Painel está Vazio</h2>
-          <p className="mb-0 text-sm text-muted-foreground">
-            Nenhuma nota fiscal ou compra foi encontrada na sua conta. Importe suas NFCes para ter uma visão geral detalhada e gráficos de seus gastos.
-          </p>
-          <Link to="/importar" className={buttonVariants()}>
-            <Upload className="size-5 shrink-0" aria-hidden="true" />
-            Importar Nota Fiscal
-          </Link>
-        </Card>
       </div>
     );
   }
@@ -209,8 +188,8 @@ export function DashboardPage() {
               onProductSelect={setSelectedProductName}
               emptyMessage={
                 activeCategory
-                  ? `Nenhum produto frequente encontrado na categoria ${activeCategory}.`
-                  : undefined
+                  ? `Nenhum produto encontrado na categoria ${activeCategory} neste mês.`
+                  : 'Nenhum produto comprado neste mês.'
               }
             />
           </CardContent>
