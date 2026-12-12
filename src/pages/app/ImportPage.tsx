@@ -13,6 +13,7 @@ import { consumeQuickScan } from '../../features/imports/utils/quickScanStorage'
 import { ImageUploadIcon, QrCodeIcon } from '../../components/ImportActionIcons';
 import type { ImportSource } from '../../features/imports/types';
 import { CircleNotchIcon as LoaderCircle } from '@phosphor-icons/react';
+import { userFacingMessage } from '../../shared/api/errors';
 import { Alert } from '../../components/ui/alert';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader } from '../../components/ui/card';
@@ -237,7 +238,7 @@ export function ImportPage() {
           setCaptchaImageError('');
           captchaForm.reset();
           setCaptchaRefreshKey(prev => prev + 1);
-        } else if (error.code === 'CAPTCHA_EXPIRED' || error.code === 'MAX_CAPTCHA_ATTEMPTS_REACHED' || error.code === 'SESSION_EXPIRED') {
+        } else if (error.code === 'CAPTCHA_EXPIRED' || error.code === 'MAX_CAPTCHA_ATTEMPTS_REACHED' || error.code === 'SESSION_EXPIRED' || error.code === 'SEFAZ_UNAVAILABLE') {
           setCaptchaImageSrc((prevSrc) => {
             if (prevSrc) {
               URL.revokeObjectURL(prevSrc);
@@ -247,7 +248,7 @@ export function ImportPage() {
           setCaptchaImageError('');
           setImportId(null);
           keyForm.reset();
-          setQrFeedback({ type: 'error', message: error.message });
+          setQrFeedback({ type: 'error', message: userFacingMessage(error) });
         }
       }
     });
@@ -325,7 +326,7 @@ export function ImportPage() {
                     />
                   )}
                 />
-                {startImportMutation.isError && <Alert variant="destructive">{startImportMutation.error.message}</Alert>}
+                {startImportMutation.isError && <Alert variant="destructive">{userFacingMessage(startImportMutation.error)}</Alert>}
                 <Button type="submit" className="min-h-11 w-full text-white" disabled={isBusy}>
                   {startImportMutation.isPending && <LoaderCircle className="animate-spin" aria-hidden="true" />}
                   {startImportMutation.isPending ? 'Validando chave...' : 'Avançar'}
@@ -370,7 +371,7 @@ export function ImportPage() {
                 {submitCaptchaMutation.isError &&
                   submitCaptchaMutation.error.code !== 'NETWORK_ERROR' &&
                   submitCaptchaMutation.error.code !== 'UNKNOWN_ERROR' && (
-                    <Alert variant="destructive">{submitCaptchaMutation.error.message}</Alert>
+                    <Alert variant="destructive">{userFacingMessage(submitCaptchaMutation.error)}</Alert>
                   )}
                 <div className="flex flex-col-reverse gap-3 sm:flex-row">
                   <Button type="button" variant="outline" className="min-h-11 sm:flex-1" onClick={resetImport} disabled={submitCaptchaMutation.isPending}>Voltar</Button>
