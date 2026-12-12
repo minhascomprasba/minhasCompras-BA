@@ -22,6 +22,14 @@ export class AppError extends Error {
   }
 }
 
+export const SEFAZ_UNAVAILABLE_MESSAGE =
+  'Não conseguimos nos comunicar com a SEFAZ. Tente novamente em alguns instantes.';
+
+export function userFacingMessage(error: Pick<AppError, 'code' | 'message'>): string {
+  if (error.code === 'SEFAZ_UNAVAILABLE') return SEFAZ_UNAVAILABLE_MESSAGE;
+  return error.message;
+}
+
 export const parseApiError = (error: unknown): AppError => {
   // If it's already an AppError, return it
   if (error instanceof AppError) {

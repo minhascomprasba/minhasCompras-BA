@@ -4,6 +4,7 @@ import { buttonVariants } from '../../components/ui/button';
 import { useParams, Link } from 'react-router-dom';
 import { useImportStatusPolling } from '../../features/imports/hooks/useImportQueries';
 import { useAuth } from '../../features/auth/AuthContext';
+import { SEFAZ_UNAVAILABLE_MESSAGE } from '../../shared/api/errors';
 
 export function ImportStatusPage() {
   const { importId } = useParams<{ importId: string }>();
@@ -70,11 +71,11 @@ export function ImportStatusPage() {
         <>
           <div className="status-icon text-error"><X size="1em" className="mx-auto" aria-hidden="true" /></div>
           <h2 className="mb-2 text-error">Falha na Importação</h2>
-          {data.error_message ? (
-            <p className="mb-6 text-muted-foreground">{data.error_message}</p>
-          ) : (
-            <p className="mb-6 text-muted-foreground">Não foi possível concluir a importação da sua nota.</p>
-          )}
+          <p className="mb-6 text-muted-foreground">
+            {data.error_message?.toLowerCase().includes('sefaz')
+              ? SEFAZ_UNAVAILABLE_MESSAGE
+              : data.error_message || 'Não foi possível concluir a importação da sua nota.'}
+          </p>
           <Link to="/importar" className={buttonVariants()}>
             Tentar Nova Importação
           </Link>
@@ -85,7 +86,11 @@ export function ImportStatusPage() {
         <>
           <div className="status-icon text-warning"><Timer size="1em" className="mx-auto" aria-hidden="true" /></div>
           <h2 className="mb-2 text-warning">Tempo Esgotado</h2>
-          <p className="mb-6 text-muted-foreground">O tempo limite para resolução do captcha expirou.</p>
+          <p className="mb-6 text-muted-foreground">
+            {data.error_message?.toLowerCase().includes('sefaz')
+              ? SEFAZ_UNAVAILABLE_MESSAGE
+              : 'O tempo limite para resolução do captcha expirou.'}
+          </p>
           <Link to="/importar" className={buttonVariants()}>
             Iniciar Nova Importação
           </Link>
