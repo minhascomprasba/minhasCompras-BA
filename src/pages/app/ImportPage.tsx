@@ -23,7 +23,7 @@ import { Label } from '../../components/ui/label';
 const accessKeySchema = z.object({
   access_key: z
     .string()
-    .transform((value) => value.replace(/\s/g, ''))
+    .transform((value) => value.replace(/\D/g, ''))
     .pipe(z.string()
       .length(44, 'A chave de acesso deve conter exatamente 44 dígitos.')
       .regex(/^\d+$/, 'A chave de acesso deve conter apenas números.')),
