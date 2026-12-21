@@ -45,6 +45,8 @@ export function ImportPage() {
   const [captchaImageSrc, setCaptchaImageSrc] = useState<string | null>(null);
   const [captchaImageError, setCaptchaImageError] = useState<string>('');
   const [isCaptchaLoading, setIsCaptchaLoading] = useState(false);
+  // Quantas leituras automáticas falharam antes de o captcha chegar ao usuário.
+  const [autoCaptchaAttempts, setAutoCaptchaAttempts] = useState(0);
   const [isScannerOpen, setIsScannerOpen] = useState(false);
   const [isFileScanning, setIsFileScanning] = useState(false);
   const [qrFeedback, setQrFeedback] = useState<{ type: 'error' | 'success'; message: string } | null>(null);
@@ -81,6 +83,7 @@ export function ImportPage() {
     });
     setCaptchaImageError('');
     setCaptchaRefreshKey(0);
+    setAutoCaptchaAttempts(0);
     keyForm.reset();
     startImportMutation.reset();
     captchaForm.reset();
@@ -89,6 +92,12 @@ export function ImportPage() {
   const startImportWithKey = (accessKey: string, source: ImportSource) => {
     startImportMutation.mutate({ access_key: accessKey, source }, {
       onSuccess: (response) => {
+        // O backend já leu o captcha sozinho e processou a nota.
+        if (response.status !== 'WAITING_CAPTCHA') {
+          navigate(`/importacoes/${response.import_id}`);
+          return;
+        }
+        setAutoCaptchaAttempts(response.auto_captcha_attempts ?? 0);
         setIsCaptchaLoading(true);
         setCaptchaImageSrc((prevSrc) => {
           if (prevSrc) {
@@ -329,8 +338,13 @@ export function ImportPage() {
                 {startImportMutation.isError && <Alert variant="destructive">{userFacingMessage(startImportMutation.error)}</Alert>}
                 <Button type="submit" className="min-h-11 w-full text-white" disabled={isBusy}>
                   {startImportMutation.isPending && <LoaderCircle className="animate-spin" aria-hidden="true" />}
-                  {startImportMutation.isPending ? 'Validando chave...' : 'Avançar'}
+                  {startImportMutation.isPending ? 'Consultando a nota na SEFAZ...' : 'Avançar'}
                 </Button>
+                {startImportMutation.isPending && (
+                  <p role="status" className="text-center text-sm text-muted-foreground">
+                    Estamos lendo o captcha automaticamente. Isso pode levar alguns segundos.
+                  </p>
+                )}
               </form>
             </CardContent>
           </Card>
@@ -341,6 +355,13 @@ export function ImportPage() {
               <CardDescription>Resolva o captcha para autorizar a consulta da nota na SEFAZ.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
+              {autoCaptchaAttempts > 0 && (
+                <Alert>
+                  Não conseguimos ler o captcha automaticamente
+                  {autoCaptchaAttempts > 1 ? ` após ${autoCaptchaAttempts} tentativas` : ''}.
+                  Digite os caracteres da imagem abaixo.
+                </Alert>
+              )}
               <div className="flex min-h-28 items-center justify-center rounded-lg border border-border bg-background p-4">
                 {isCaptchaLoading ? (
                   <div role="status" className="flex items-center gap-2 text-sm text-muted-foreground">

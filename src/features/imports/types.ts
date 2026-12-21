@@ -10,6 +10,8 @@ export interface StartImportResponse {
   status: 'WAITING_CAPTCHA' | 'PROCESSING' | 'COMPLETED' | 'FAILED' | 'EXPIRED';
   captcha_image_url: string;
   expires_at: string;
+  /** Tentativas da leitura automática do captcha; se status ainda for WAITING_CAPTCHA, o usuário digita. */
+  auto_captcha_attempts?: number;
 }
 
 export interface SubmitCaptchaRequest {
